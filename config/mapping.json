@@ -1,0 +1,26 @@
+{
+    "viewport": { "min": 320, "max": 1600, "base": 16 },
+    "modes": {
+        "light": "^(light|clair)",
+        "dark": "^(dark|sombre|fonc)",
+        "desktop": "^(desktop|bureau|ordinateur)",
+        "mobile": "^(mobile|smartphone|phone)"
+    },
+    "figma": {
+        "ignoreCollections": ["^primitives", "^content$", "^-+$"],
+        "ignoreNames": ["^design system/", "^content/"]
+    },
+    "aliases": {},
+    "ignore": { "figma": [], "css": [] },
+    "readOnly": ["--font-title", "--font-text", "--font-icon"],
+    "desktopOnly": ["--wrapper-size", "--wrapper-size-middle", "--wrapper-size-small", "--sidebar-width", "--form-width"],
+    "textStyles": [
+        { "match": "(^|-)h1$", "token": "--text-size-h1" },
+        { "match": "(^|-)h2$", "token": "--text-size-h2" },
+        { "match": "(^|-)h3$", "token": "--text-size-h3" },
+        { "match": "(^|-)h4$", "token": "--text-size-h4" },
+        { "match": "(^|-)(text-)?(big|chapo|lead|intro)$", "token": "--text-size-big" },
+        { "match": "^(p|normal|texte|text|body|paragraphe?)$", "token": "--text-size-normal", "lineHeight": true },
+        { "match": "^(small|petit|mentions?|caption)$", "token": "--text-size-small" }
+    ]
+}

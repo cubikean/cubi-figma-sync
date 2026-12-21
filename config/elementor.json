@@ -1,0 +1,26 @@
+{
+    "pages": "^homepage",
+    "ignoreCanvases": "mobile",
+    "main": "^main$",
+    "container": "^container",
+    "wrapperSmall": 960,
+    "image": "^(image|img|visuel|photo|illustration)",
+    "buttonsGroup": "^boutons?$",
+    "textStyles": [
+        { "match": "^h1$", "widget": "heading", "tag": "h1" },
+        { "match": "^h2$", "widget": "heading", "tag": "h2" },
+        { "match": "^h3$", "widget": "heading", "tag": "h3" },
+        { "match": "^h4$", "widget": "heading", "tag": "h4" },
+        { "match": "^(sur-?titre|surtitle|overline)$", "widget": "heading", "tag": "p", "class": "sur-titre" },
+        { "match": "^(text-)?(big|chapo|lead)$", "widget": "text-editor", "class": "text-big" },
+        { "match": "^(small|petit|mentions?)$", "widget": "text-editor", "class": "text-small" },
+        { "match": "^strong$", "widget": "text-editor", "strong": true },
+        { "match": "^(p|texte|text|body|paragraphe?)$", "widget": "text-editor" }
+    ],
+    "button": {
+        "set": "^button$",
+        "type": { "prop": "Type", "classes": { "Default": "", "Link": "bouton-link", "Icon": "bouton-icon" } },
+        "color": { "prop": "Color", "classes": { "Primary": "bouton-primary", "Secondary": "bouton-secondary", "Dark": "bouton-dark" } },
+        "style": { "prop": "Style", "classes": { "Filled": "", "Stroke": "bouton-contour" } }
+    }
+}

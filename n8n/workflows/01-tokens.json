@@ -1,0 +1,389 @@
+{
+  "id": "cubiTokensSync1",
+  "name": "01 · Figma → 00-tokens.css",
+  "nodes": [
+    {
+      "id": "node-1",
+      "name": "Formulaire",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Figma → 00-tokens.css",
+        "formDescription": "Synchronise les variables Figma avec le 00-tokens.css du projet et liste les écarts. Source : le fichier .fig s'il est renseigné, sinon l'API Figma. Peut être relancé autant de fois que nécessaire.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Projet",
+              "placeholder": "clinique-veterinaire",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Fichier Figma",
+              "placeholder": "URL du fichier ou sa clé (inutile si un .fig est donné)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Fichier .fig",
+              "placeholder": "mon-projet/maquette.fig (facultatif, remplace l'API)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "00-tokens.css",
+              "placeholder": "mon-projet/theme/public/themes/inodia/assets/css/00-tokens.css",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "6d1f6f0e-4a4b-4f43-9a55-1c3b7f2e9a01"
+    },
+    {
+      "id": "node-2",
+      "name": "Paramètres",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "projet",
+              "type": "string",
+              "value": "={{ $json['Projet'].normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }}"
+            },
+            {
+              "id": "a2",
+              "name": "fileKey",
+              "type": "string",
+              "value": "={{ (($json['Fichier Figma'] || '').match(/(?:file|design|proto)\\/([A-Za-z0-9]+)/) || [null, $json['Fichier Figma'] || ''])[1].replace(/[^A-Za-z0-9]/g, '') }}"
+            },
+            {
+              "id": "a3",
+              "name": "tokens",
+              "type": "string",
+              "value": "={{ $json['00-tokens.css'].trim().replace(/\\\\/g, '/').replace(/\\.\\.+/g, '').replace(/[^A-Za-z0-9_.:\\/ -]/g, '') }}"
+            },
+            {
+              "id": "a4",
+              "name": "fig",
+              "type": "string",
+              "value": "={{ ($json['Fichier .fig'] || '').trim().replace(/^[\"']|[\"']$/g, '').replace(/\\\\/g, '/').replace(/\\.\\.+/g, '').replace(/[^\\p{L}\\p{N}_.:\\/ ()-]/gu, '') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-3",
+      "name": "Préparer le dossier",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "command": "=node /app/src/cli.mjs init --projet {{ $json.projet }}"
+      }
+    },
+    {
+      "id": "node-4",
+      "name": "Figma : variables",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        420
+      ],
+      "parameters": {
+        "url": "=https://api.figma.com/v1/files/{{ $('Paramètres').item.json.fileKey }}/variables/local",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "figma-token",
+          "name": "Figma"
+        }
+      }
+    },
+    {
+      "id": "node-5",
+      "name": "Enregistrer les variables",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        420
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/projets/{{ $('Paramètres').item.json.projet }}/figma-variables.json",
+        "dataPropertyName": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-6",
+      "name": "Figma : fichier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        420
+      ],
+      "parameters": {
+        "url": "=https://api.figma.com/v1/files/{{ $('Paramètres').item.json.fileKey }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "figma-token",
+          "name": "Figma"
+        }
+      }
+    },
+    {
+      "id": "node-7",
+      "name": "Enregistrer le fichier",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        420
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/projets/{{ $('Paramètres').item.json.projet }}/figma-file.json",
+        "dataPropertyName": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-8",
+      "name": "Synchroniser les tokens",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "command": "=node /app/src/cli.mjs tokens --projet {{ $('Paramètres').item.json.projet }} --tokens \"{{ $('Paramètres').item.json.tokens }}\""
+      }
+    },
+    {
+      "id": "node-9",
+      "name": "Résultat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.parse($json.stdout) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-10",
+      "name": "Source : .fig ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Paramètres').item.json.fig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-11",
+      "name": "Lire le .fig",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1430,
+        100
+      ],
+      "parameters": {
+        "command": "=node /app/src/cli.mjs fig --projet {{ $('Paramètres').item.json.projet }} --fig \"{{ $('Paramètres').item.json.fig }}\""
+      }
+    }
+  ],
+  "connections": {
+    "Formulaire": {
+      "main": [
+        [
+          {
+            "node": "Paramètres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paramètres": {
+      "main": [
+        [
+          {
+            "node": "Préparer le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer le dossier": {
+      "main": [
+        [
+          {
+            "node": "Source : .fig ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Figma : variables": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer les variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer les variables": {
+      "main": [
+        [
+          {
+            "node": "Figma : fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Figma : fichier": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer le fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer le fichier": {
+      "main": [
+        [
+          {
+            "node": "Synchroniser les tokens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synchroniser les tokens": {
+      "main": [
+        [
+          {
+            "node": "Résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Source : .fig ?": {
+      "main": [
+        [
+          {
+            "node": "Lire le .fig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Figma : variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le .fig": {
+      "main": [
+        [
+          {
+            "node": "Synchroniser les tokens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

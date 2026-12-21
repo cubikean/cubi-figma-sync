@@ -1,0 +1,19 @@
+{
+    "name": "cubi-figma-sync",
+    "private": true,
+    "version": "0.1.0",
+    "description": "Automatisation locale (n8n) : maquette Figma → 00-tokens.css → modèles Elementor pour le thème Cubi",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "test": "node --test",
+        "n8n:up": "docker compose up -d",
+        "n8n:down": "docker compose down",
+        "n8n:import": "docker compose exec n8n n8n import:workflow --separate --input=/app/n8n/workflows"
+    },
+    "optionalDependencies": {
+        "fzstd": "^0.1.1"
+    }
+}

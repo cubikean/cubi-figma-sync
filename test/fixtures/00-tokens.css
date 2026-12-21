@@ -1,0 +1,131 @@
+/**
+ * Cubi — Design tokens
+ *
+ * Layer: variables
+ * Every value a project may customize: colors, type scale, spacing, layout widths.
+ * Change brand values here only; components read them through var().
+ *
+ * Per project: --primary-color, --secondary-color, --dark-color, --light-color,
+ * --border-radius(-btn), --font-title/--font-text, --wrapper-size*, --logo-*.
+ */
+
+/* ========================================================================
+   Icon font
+   Glyph mapping lives in 01-icons.css.
+   ======================================================================== */
+
+@font-face {
+    font-family: 'Red Hat Display';
+    src: url('../fonts/RedHatDisplay.woff2') format('woff2');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+
+/* ========================================================================
+   Custom properties
+   ======================================================================== */
+
+@layer variables {
+    :root {
+        /* ---------- Colors ---------- */
+        --dark-color: oklch(24.807% 0.00714 325.79);
+        --light-color: oklch(98.548% 0.00978 87.47);
+
+        --background-color: light-dark(var(--light-color), var(--dark-color));
+        --background-alt-color: light-dark(oklch(100% 0 0), oklch(29.045% 0.00786 334.326));
+
+        --background-dark: light-dark(var(--dark-color), var(--light-color));
+
+        --primary-color: light-dark(oklch(84.16% 0.16489 115.102), oklch(84.16% 0.16489 115.102));
+        --primary-hover-color: light-dark(oklch(64.558% 0.13568 115.494), oklch(90.987% 0.10096 113.123));
+        --primary-active-color: light-dark(oklch(36.675% 0.07227 114.762), oklch(98.381% 0.0171 110.274));
+
+        --secondary-color: light-dark(oklch(93.176% 0.05227 78.335), oklch(93.176% 0.05227 78.335));
+        --secondary-hover-color: light-dark(oklch(82.944% 0.12892 75.969), oklch(82.944% 0.12892 75.969));
+        --secondary-active-color: light-dark(oklch(72.137% 0.15644 67.857), oklch(72.137% 0.15644 67.857));
+
+        --alert-danger-color: light-dark(oklch(58.593% 0.21458 24.293), oklch(70.92% 0.13936 17.388));
+        --alert-success-color: light-dark(oklch(69.388% 0.13106 154.421), oklch(82.306% 0.14782 154.885));
+        --alert-info-color: light-dark(oklch(62.308% 0.18801 259.815), oklch(80.61% 0.08969 260.008));
+        --alert-warning-color: light-dark(oklch(70.665% 0.14471 47.228), oklch(77.435% 0.10624 48.996));
+
+        /* ---------- Typography ---------- */
+        --font-title: "Red Hat Display", system-ui, sans-serif;
+        --font-text: var(--font-title);
+        --font-icon: normal 400 var(--text-size-normal)/1 "inodia-icons";
+
+        --title-color: light-dark(var(--dark-color), var(--light-color));
+        --strong-color: var(--dark-color);
+        --text-color: oklch(from var(--title-color) l c h / 0.7);
+        --muted-color: oklch(from var(--title-color) l c h / 0.6);
+
+        --outline-color: oklch(from var(--title-color) l c h / 0.3);
+        --shadow-color: oklch(from var(--title-color) l c h / 0.2);
+
+        --line-height: 1.618;
+        --text-weight-normal: 300;
+        --text-weight-medium: 500;
+        --text-weight-bold: 700;
+
+        --text-size-h1: clamp(2.5rem, 1.625rem + 4.375vi, 6rem);
+        --text-size-h2: clamp(2rem, 1.25rem + 3.75vi, 5rem);
+        --text-size-h3: clamp(1.5rem, 1.125rem + 1.875vi, 3rem);
+        --text-size-h4: clamp(1.25rem, 1.0625rem + 0.9375vi, 2rem);
+        --text-size-big: clamp(1rem, 0.875rem + 0.625vi, 1.5rem);
+        --text-size-normal: 1rem;
+        --text-size-small: 0.75rem;
+
+        /* ---------- Spacing ---------- */
+        --spacing-4xs: 0.25rem;
+        --spacing-3xs: 0.5rem;
+        --spacing-2xs: 0.75rem;
+        --spacing-xs: 1rem;
+        --spacing-sm: clamp(1rem, 0.875rem + 0.625vi, 1.5rem);
+        --spacing-md: clamp(1.5rem, 1.375rem + 0.625vi, 2rem);
+        --spacing-lg: clamp(2rem, 1.75rem + 1.25vi, 3rem);
+        --spacing-xl: clamp(2.5rem, 2.125rem + 1.875vi, 4rem);
+        --spacing-2xl: clamp(3rem, 2.25rem + 3.75vi, 6rem);
+        --spacing-3xl: clamp(4rem, 2.75rem + 6.25vi, 9rem);
+        --spacing-4xl: clamp(5rem, 3.25rem + 8.75vi, 12rem);
+
+        /* ---------- Shapes ---------- */
+        --border-radius: 2rem;
+        --border-radius-btn: var(--border-radius-full);
+        --border-width: 0.0625rem;
+        --border-color: var(--primary-color);
+        --border-focus-color: var(--primary-hover-color);
+
+        /* ---------- Layout ---------- */
+        --wrapper-size: 100rem;
+        --wrapper-size-middle: 80rem;
+        --wrapper-size-small: 60rem;
+        --wrapper-size-mobile: 85%;
+        --sidebar-width: 18rem;
+
+
+        /* ---------- Header ---------- */
+        --logo-ratio: 145 / 96;
+        --logo-height: 96px;
+        --padding-header: clamp(0.75rem, 0.4375rem + 1.5625vi, 2rem);
+
+        /* ---------- Client-specific variables (not in parent) ---------- */
+        --star-color: light-dark(oklch(87.738% 0.18185 99.01), oklch(87.738% 0.18185 99.01));
+        --form-width: 50rem;
+        --border-radius-full: 30rem;
+        --text-size-menu: clamp(1rem, 1.3125rem - 0.3125vi, 1.25rem);
+        --text-size-normal-to-small: clamp(0.75rem, 0.6875rem + 0.3125vi, 1rem);
+        --text-size-small-to-normal: clamp(0.75rem, 1.0625rem - 0.3125vi, 1rem);
+
+        --halo-primary-color : radial-gradient(50% 50% at 50% 50%, oklch(from var(--primary-color) l c h / 0.2), oklch(from var(--primary-color) l c h / 0));
+
+        --halo-secondary-color : radial-gradient(50% 50% at 50% 50%, oklch(from var(--secondary-active-color) l c h / 0.2), oklch(from var(--secondary-active-color) l c h / 0));
+
+        --inodia-icon-width: 1em;
+
+        /* --------- Transition ---------  */
+        --transition-default: all 0.3s ease-in-out, outline 0.1s ease-in-out;
+    }
+}

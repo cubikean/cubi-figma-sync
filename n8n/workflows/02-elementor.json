@@ -1,0 +1,123 @@
+{
+  "id": "cubiElementorGen1",
+  "name": "02 · Figma → modèles Elementor",
+  "nodes": [
+    {
+      "id": "e1",
+      "name": "Formulaire",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "2b8c4d7e-1f3a-4c5b-9d6e-7a8b9c0d1e02",
+      "parameters": {
+        "formTitle": "Maquette Figma → modèles Elementor",
+        "formDescription": "Génère les modèles Elementor des frames « Homepage… » (sections de « Main »). À lancer après le workflow 01 (qui télécharge la maquette). Une seule génération par projet : les lancements suivants ne font rien.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Projet",
+              "placeholder": "clinique-veterinaire",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e2",
+      "name": "Paramètres",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "projet",
+              "type": "string",
+              "value": "={{ $json['Projet'].normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e3",
+      "name": "Générer les modèles",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "command": "=node /app/src/cli.mjs elementor --projet {{ $('Paramètres').item.json.projet }}"
+      }
+    },
+    {
+      "id": "e4",
+      "name": "Résultat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.parse($json.stdout) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Formulaire": {
+      "main": [
+        [
+          {
+            "node": "Paramètres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paramètres": {
+      "main": [
+        [
+          {
+            "node": "Générer les modèles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Générer les modèles": {
+      "main": [
+        [
+          {
+            "node": "Résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

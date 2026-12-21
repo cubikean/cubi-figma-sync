@@ -1,0 +1,21 @@
+{
+    "sets": "^base/icon set",
+    "excludeSets": [],
+    "genericNames": "^(icon|icons|vector|frame|group|component|union|rectangle|ellipse|line|shape|instance)( ?[0-9]+)?$|^property ?[0-9]*=",
+    "gap": 2,
+    "decimals": 4,
+    "utilities": {
+        ".inodia-icons.icon-end": { "flex-flow": "row-reverse" }
+    },
+    "ignoreClasses": ["end", "collapse"],
+    "hooks": {
+        "cross": { "where": [".moovegdpr-arrow-close"], "display": "block" },
+        "play": { "selectors": [".bouton-icon.icon-play a > span:before"] },
+        "download": { "selectors": [".bouton-download a > span:before", ".bouton-download:is(a, button):before"] },
+        "arrow_left": { "where": [".owl-prev"], "selectors": [".elementor-swiper-button-prev i:before"], "display": "block", "always": true },
+        "arrow_right": { "where": [".owl-next"], "selectors": [".elementor-swiper-button-next i:before"], "display": "block", "always": true },
+        "arrow_up": { "selectors": ["details[open] summary::after"], "comment": "Native <details> disclosure arrow" },
+        "arrow_down": { "selectors": ["details:not([open]) summary::after"] },
+        "calendar": { "width": "1em" }
+    }
+}

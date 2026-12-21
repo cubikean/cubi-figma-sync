@@ -1,0 +1,322 @@
+{
+  "id": "cubiIconsSprite1",
+  "name": "03 · Figma → sprite d’icônes",
+  "nodes": [
+    {
+      "id": "i1",
+      "name": "Formulaire",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Figma → sprite d’icônes",
+        "formDescription": "Exporte les icônes des frames « Base/Icon Set… » de la maquette en sprite (icons-sprite.svg) et régénère 01-icons.css. Source : le fichier .fig s'il est renseigné, sinon l'API Figma (à lancer alors après le workflow 01).",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Projet",
+              "placeholder": "clinique-veterinaire",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Fichier Figma",
+              "placeholder": "URL du fichier ou sa clé (inutile si un .fig est donné)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Fichier .fig",
+              "placeholder": "mon-projet/maquette.fig (facultatif, remplace l'API)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "01-icons.css",
+              "placeholder": "mon-projet/theme/public/themes/inodia/assets/css/01-icons.css",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "9c2e5a1b-3d4f-4e6a-8b7c-0d1e2f3a4b03"
+    },
+    {
+      "id": "i2",
+      "name": "Paramètres",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "projet",
+              "type": "string",
+              "value": "={{ $json['Projet'].normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }}"
+            },
+            {
+              "id": "c2",
+              "name": "fileKey",
+              "type": "string",
+              "value": "={{ (($json['Fichier Figma'] || '').match(/(?:file|design|proto)\\/([A-Za-z0-9]+)/) || [null, $json['Fichier Figma'] || ''])[1].replace(/[^A-Za-z0-9]/g, '') }}"
+            },
+            {
+              "id": "c3",
+              "name": "css",
+              "type": "string",
+              "value": "={{ $json['01-icons.css'].trim().replace(/\\\\/g, '/').replace(/\\.\\.+/g, '').replace(/[^A-Za-z0-9_.:\\/ -]/g, '') }}"
+            },
+            {
+              "id": "c4",
+              "name": "fig",
+              "type": "string",
+              "value": "={{ ($json['Fichier .fig'] || '').trim().replace(/^[\"']|[\"']$/g, '').replace(/\\\\/g, '/').replace(/\\.\\.+/g, '').replace(/[^\\p{L}\\p{N}_.:\\/ ()-]/gu, '') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "i3",
+      "name": "Trouver les jeux d’icônes",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        880,
+        420
+      ],
+      "parameters": {
+        "command": "=node /app/src/cli.mjs icon-ids --projet {{ $json.projet }}"
+      }
+    },
+    {
+      "id": "i4",
+      "name": "Figma : géométrie des icônes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        420
+      ],
+      "parameters": {
+        "url": "=https://api.figma.com/v1/files/{{ $('Paramètres').item.json.fileKey }}/nodes?ids={{ encodeURIComponent(JSON.parse($json.stdout).ids) }}&geometry=paths",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "figma-token",
+          "name": "Figma"
+        }
+      }
+    },
+    {
+      "id": "i5",
+      "name": "Enregistrer la géométrie",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        420
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/projets/{{ $('Paramètres').item.json.projet }}/figma-icons.json",
+        "dataPropertyName": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "i6",
+      "name": "Construire le sprite",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "command": "=node /app/src/cli.mjs icons --projet {{ $('Paramètres').item.json.projet }} --css \"{{ $('Paramètres').item.json.css }}\""
+      }
+    },
+    {
+      "id": "i7",
+      "name": "Résultat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.parse($json.stdout) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-fig-if",
+      "name": "Source : .fig ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $('Paramètres').item.json.fig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-fig-read",
+      "name": "Lire le .fig",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "command": "=node /app/src/cli.mjs fig --projet {{ $('Paramètres').item.json.projet }} --fig \"{{ $('Paramètres').item.json.fig }}\""
+      }
+    }
+  ],
+  "connections": {
+    "Formulaire": {
+      "main": [
+        [
+          {
+            "node": "Paramètres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paramètres": {
+      "main": [
+        [
+          {
+            "node": "Source : .fig ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trouver les jeux d’icônes": {
+      "main": [
+        [
+          {
+            "node": "Figma : géométrie des icônes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Figma : géométrie des icônes": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer la géométrie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer la géométrie": {
+      "main": [
+        [
+          {
+            "node": "Construire le sprite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construire le sprite": {
+      "main": [
+        [
+          {
+            "node": "Résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Source : .fig ?": {
+      "main": [
+        [
+          {
+            "node": "Lire le .fig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Trouver les jeux d’icônes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le .fig": {
+      "main": [
+        [
+          {
+            "node": "Construire le sprite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
